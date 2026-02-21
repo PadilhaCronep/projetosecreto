@@ -3,555 +3,804 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Simulador IPVA - PEC 1%</title>
+  <title>Redução do IPVA — Simulador (PEC 1%)</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    :root {
-      --bg-1: #041126;
-      --bg-2: #071a33;
-      --panel: rgba(8, 19, 38, 0.75);
-      --panel-strong: rgba(8, 19, 38, 0.92);
-      --line: rgba(255, 255, 255, 0.12);
-      --line-soft: rgba(255, 255, 255, 0.08);
-      --txt: #e8f0ff;
-      --muted: rgba(232, 240, 255, 0.72);
-      --brand: #f6bf1d;
-      --brand-2: #ffd971;
-      --ok: #27d98f;
-      --danger: #ff6b6b;
-      --radius: 20px;
-      --radius-sm: 14px;
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-      --max: 1120px;
-      --fast: 160ms;
-      --normal: 340ms;
-      --slow: 560ms;
+    :root{
+      --bg-0:#040404;
+      --bg-1:#090909;
+      --bg-2:#0E0E10;
+
+      --panel:#121317;
+      --panel-2:#14151A;
+      --panel-3:#101116;
+
+      --line: rgba(255,255,255,.14);
+      --line-soft: rgba(255,255,255,.09);
+      --line-strong: rgba(255,255,255,.22);
+
+      --text:#FFFFFF;
+      --text-soft: rgba(255,255,255,.82);
+      --text-muted: rgba(255,255,255,.64);
+      --muted: rgba(255,255,255,.64);
+
+      --accent:#FCBE26;
+      --accent-soft:#FFD76A;
+      --accent-glow: rgba(252,190,38,.22);
+      --ok:#3CD18B;
+      --danger:#FF7272;
+
+      --shadow-sm: 0 14px 34px rgba(0,0,0,.32);
+      --shadow-lg: 0 28px 82px rgba(0,0,0,.50);
+
+      --radius-xl: 22px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+
+      --ease-smooth: cubic-bezier(.22,1,.36,1);
+      --ease-soft: cubic-bezier(.17,.84,.44,1);
+
+      --t-fast: 180ms;
+      --t-mid: 240ms;
+      --t-slow: 320ms;
+      --t-long: 350ms;
+
+      --font: "Montserrat", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --font-title: "Oswald", "Montserrat", ui-sans-serif, system-ui;
+      --max: 1100px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    *{ box-sizing:border-box; }
 
-    html,
-    body {
-      margin: 0;
+    html{
       min-height: 100%;
-      color: var(--txt);
-      background: radial-gradient(circle at 12% -8%, #193562 0, transparent 36%),
-        radial-gradient(circle at 100% -16%, #19381d 0, transparent 30%),
-        linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 55%, #030a16 100%);
-      font-family: "Barlow", "Segoe UI", sans-serif;
+      background: var(--bg-0);
+      color-scheme: dark;
+      scroll-behavior: smooth;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -40vmax;
-      pointer-events: none;
-      background: conic-gradient(from 90deg, rgba(246, 191, 29, 0.09), rgba(39, 217, 143, 0.09), rgba(86, 169, 255, 0.08), rgba(246, 191, 29, 0.09));
-      filter: blur(80px);
-      animation: hueDrift 12s linear infinite;
-      opacity: 0.7;
-      z-index: -1;
-    }
-
-    @keyframes hueDrift {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    .container {
-      width: min(var(--max), 100% - 32px);
-      margin-inline: auto;
-      padding: 28px 0 64px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .chip,
-    .chip-soft {
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      line-height: 1;
-      padding: 10px 14px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(6px);
-    }
-
-    .chip .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--brand);
-      box-shadow: 0 0 0 6px rgba(246, 191, 29, 0.2);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.06fr 0.94fr;
-      gap: 18px;
-    }
-
-    .card {
-      background: linear-gradient(150deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01) 44%, rgba(0, 0, 0, 0.16)), var(--panel);
-      border: 1px solid var(--line-soft);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
+    body{
+      min-height: 100vh;
+      margin: 0;
       position: relative;
-      overflow: hidden;
-      transition: transform var(--normal), border-color var(--normal), box-shadow var(--normal);
-      isolation: isolate;
+      font-family: var(--font);
+      color: var(--text);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      background:
+        radial-gradient(1200px 760px at 8% -18%, rgba(252,190,38,.13), transparent 62%),
+        radial-gradient(950px 620px at 96% -4%, rgba(255,255,255,.06), transparent 64%),
+        linear-gradient(180deg, #0B0B0D 0%, #050506 56%, #030303 100%);
+      background-attachment: fixed;
     }
 
-    .card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, rgba(255, 255, 255, 0.12), transparent 42%);
-      transform: translateX(-115%);
-      transition: transform 900ms ease;
-      pointer-events: none;
-      z-index: -1;
+    body::before,
+    body::after{
+      content:"";
+      position: fixed;
+      pointer-events:none;
+      z-index:-1;
+      opacity:.42;
+      filter: blur(48px);
     }
 
-    .card:hover {
+    body::before{
+      width: 35vw;
+      height: 35vw;
+      left: -8vw;
+      top: 16vh;
+      background: radial-gradient(circle at center, rgba(252,190,38,.19), transparent 70%);
+    }
+
+    body::after{
+      width: 26vw;
+      height: 26vw;
+      right: -6vw;
+      top: 42vh;
+      background: radial-gradient(circle at center, rgba(255,255,255,.12), transparent 70%);
+    }
+
+    ::selection{
+      background: rgba(252,190,38,.33);
+      color: #101010;
+    }
+
+    a{
+      color: var(--accent);
+      text-decoration:none;
+      transition: color var(--t-fast) var(--ease-smooth), opacity var(--t-fast) var(--ease-smooth);
+    }
+
+    a:hover{
+      color: var(--accent-soft);
+      text-decoration:underline;
+    }
+
+    .wrap{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(24px, 4vw, 40px) clamp(14px, 2.8vw, 26px) 96px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .badge,
+    .pill{
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-weight:800;
+      letter-spacing:.38px;
+      font-size: 12px;
+      text-transform: uppercase;
+      padding:10px 14px;
+      border-radius:999px;
+      border: 1px solid rgba(252,190,38,.40);
+      background: linear-gradient(180deg, rgba(252,190,38,.16), rgba(255,255,255,.03));
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(0,0,0,.32);
+      transition: transform var(--t-mid) var(--ease-smooth), border-color var(--t-mid) var(--ease-smooth);
+    }
+
+    .badge:hover{
+      transform: translateY(-1px);
+      border-color: rgba(252,190,38,.62);
+    }
+
+    .badgeDot{
+      width:10px;
+      height:10px;
+      border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(252,190,38,.20);
+      flex: 0 0 auto;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      line-height: 1;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--text-muted);
+    }
+
+    .pill strong{ color:#fff; }
+
+    .gridHero{
+      display:grid;
+      grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr);
+      gap:20px;
+      align-items:stretch;
+    }
+
+    .card,
+    .fiscalCard,
+    .privacy{
+      position:relative;
+      overflow:hidden;
+      border-radius: var(--radius-xl);
+      border:1px solid var(--line-soft);
+      box-shadow: var(--shadow-sm);
+      transition:
+        border-color var(--t-mid) var(--ease-smooth),
+        transform var(--t-mid) var(--ease-smooth),
+        box-shadow var(--t-mid) var(--ease-smooth),
+        background var(--t-mid) var(--ease-smooth);
+      isolation:isolate;
+    }
+
+    .card::before,
+    .fiscalCard::before,
+    .privacy::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background: radial-gradient(250px 220px at var(--mx, 50%) var(--my, 8%), rgba(255,255,255,.10), transparent 72%);
+      opacity:0;
+      transition: opacity var(--t-mid) var(--ease-smooth);
+      z-index:-1;
+    }
+
+    .card.is-hover::before,
+    .fiscalCard.is-hover::before,
+    .privacy.is-hover::before{
+      opacity:.75;
+    }
+
+    .card{
+      padding: clamp(18px, 2.6vw, 24px);
+      background:
+        linear-gradient(168deg, rgba(255,255,255,.06), rgba(255,255,255,.00) 46%),
+        linear-gradient(180deg, rgba(255,255,255,.01), rgba(0,0,0,.16) 88%),
+        var(--panel);
+    }
+
+    .card:hover{
       transform: translateY(-3px);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .card:hover::after {
-      transform: translateX(40%);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-lg);
     }
 
     h1,
-    h2,
-    h3 {
-      margin: 0 0 10px;
-      font-family: "Sora", "Barlow", sans-serif;
-      letter-spacing: 0.2px;
-    }
-
-    h1 {
-      font-size: clamp(1.9rem, 4vw, 3rem);
-      line-height: 1.03;
+    .title2,
+    .fiscalTitle,
+    .privacyTitle{
+      color:#fff;
       text-wrap: balance;
     }
 
-    p {
-      margin: 0;
+    h1{
+      margin:0 0 12px;
+      font-family: var(--font-title);
+      font-weight: 700;
+      letter-spacing:.44px;
+      text-transform: uppercase;
+      font-size: clamp(36px, 5.8vw, 60px);
+      line-height: .96;
+      text-shadow: 0 10px 24px rgba(0,0,0,.42);
     }
 
-    .sub {
-      margin-top: 8px;
-      color: var(--muted);
-      line-height: 1.5;
-      font-size: 1.03rem;
+    .sub{
+      margin:0 0 14px;
+      color: var(--text-soft);
+      font-size: clamp(14px, 2.25vw, 16px);
+      line-height: 1.58;
+      max-width: 68ch;
     }
 
-    .bullet-list {
-      list-style: none;
-      margin: 18px 0 0;
-      padding: 0;
-      display: grid;
-      gap: 10px;
-    }
-
-    .bullet-list li {
-      display: flex;
-      gap: 10px;
-      color: #f2f6ff;
-      line-height: 1.4;
-      font-size: 0.98rem;
-    }
-
-    .bullet-list li::before {
-      content: "";
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      margin-top: 5px;
-      flex: 0 0 11px;
-      background: var(--ok);
-      box-shadow: 0 0 0 4px rgba(39, 217, 143, 0.18);
-    }
-
-    .actions {
+    .ctaRow{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
       margin-top: 16px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
     }
 
-    .btn {
-      border: 0;
-      border-radius: 14px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
+    .btn{
+      appearance:none;
+      border:0;
+      cursor:pointer;
+      border-radius: var(--radius-md);
       padding: 13px 18px;
-      transition: transform var(--fast), box-shadow var(--normal), opacity var(--fast), background var(--normal);
-      user-select: none;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: inherit;
+      min-height: 48px;
+      font-weight: 800;
+      letter-spacing:.22px;
+      line-height: 1;
+      transition:
+        transform var(--t-fast) var(--ease-soft),
+        opacity var(--t-fast) var(--ease-soft),
+        box-shadow var(--t-mid) var(--ease-smooth),
+        border-color var(--t-mid) var(--ease-smooth),
+        background var(--t-mid) var(--ease-smooth),
+        color var(--t-mid) var(--ease-smooth);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      user-select:none;
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      text-decoration:none;
     }
 
-    .btn:active {
-      transform: translateY(1px) scale(0.998);
+    .btn::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background: linear-gradient(112deg, transparent 20%, rgba(255,255,255,.32) 46%, transparent 70%);
+      transform: translateX(-140%);
+      transition: transform var(--t-long) var(--ease-smooth);
+      z-index:-1;
     }
 
-    .btn-primary {
-      color: #121a2b;
-      background: linear-gradient(180deg, var(--brand-2), var(--brand));
-      box-shadow: 0 12px 28px rgba(246, 191, 29, 0.24);
+    .btn:hover::before{ transform: translateX(128%); }
+    .btn:active{ transform: translateY(1px) scale(.985); }
+
+    .btn:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    input[type="checkbox"]:focus-visible{
+      outline: 3px solid rgba(252,190,38,.58);
+      outline-offset: 2px;
     }
 
-    .btn-primary:hover {
-      box-shadow: 0 16px 34px rgba(246, 191, 29, 0.32);
+    .btnPrimary{
+      background: linear-gradient(180deg, var(--accent-soft), var(--accent));
+      color: #121212;
+      box-shadow: 0 14px 34px rgba(252,190,38,.26);
     }
 
-    .btn-ghost {
-      color: var(--txt);
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
+    .btnPrimary:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 18px 40px rgba(252,190,38,.34);
     }
 
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.06);
+    .btnGhost{
+      background: rgba(255,255,255,.02);
+      border:1px solid var(--line);
+      color: #fff;
     }
 
-    .ripple {
-      position: absolute;
+    .btnGhost:hover{
+      border-color: var(--line-strong);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 14px 28px rgba(0,0,0,.30);
+    }
+
+    .tapPulse{
+      position:absolute;
+      width: 14px;
+      height: 14px;
       border-radius: 999px;
+      pointer-events:none;
+      background: rgba(255,255,255,.35);
       transform: translate(-50%, -50%);
-      pointer-events: none;
-      background: rgba(255, 255, 255, 0.35);
-      animation: ripple 560ms ease-out forwards;
+      animation: tapPulse var(--t-long) var(--ease-smooth) forwards;
+      z-index:0;
     }
 
-    @keyframes ripple {
-      from {
-        width: 0;
-        height: 0;
-        opacity: 0.9;
-      }
-
-      to {
-        width: 360px;
-        height: 360px;
+    @keyframes tapPulse{
+      to{
+        width: 280px;
+        height: 280px;
         opacity: 0;
       }
     }
 
-    .title-2 {
-      margin-bottom: 12px;
+    .bullets{
+      list-style:none;
+      padding:0;
+      margin: 18px 0 0;
+      display:grid;
+      gap:12px;
+    }
+
+    .bullets li{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      color: #fff;
+      font-size: clamp(14px, 2.15vw, 16px);
+      line-height: 1.46;
+    }
+
+    .gdot{
+      width:11px;
+      height:11px;
+      border-radius:999px;
+      margin-top: 5px;
+      background: var(--ok);
+      box-shadow: 0 0 0 5px rgba(60,209,139,.16);
+      flex: 0 0 auto;
+    }
+
+    .title2{
+      margin:0 0 12px;
+      font-family: var(--font-title);
       text-transform: uppercase;
-      font-size: 1.06rem;
+      letter-spacing:.4px;
+      font-size: clamp(20px, 3vw, 27px);
+      line-height: 1.05;
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--text-soft);
       font-weight: 800;
-      letter-spacing: 0.7px;
-      color: #f0f5ff;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.24px;
-      color: var(--muted);
+      letter-spacing:.24px;
       text-transform: uppercase;
-    }
-
-    .field {
-      margin-top: 12px;
+      margin: 0 0 8px;
     }
 
     input,
-    select {
-      width: 100%;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(0, 0, 0, 0.24);
-      color: var(--txt);
+    select{
+      width:100%;
       padding: 13px 14px;
-      font: inherit;
-      transition: border-color var(--fast), box-shadow var(--fast), background var(--fast);
+      border-radius: var(--radius-md);
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.035);
+      color: #fff;
+      outline:none;
+      font-size: 15px;
+      transition:
+        border-color var(--t-fast) var(--ease-smooth),
+        box-shadow var(--t-mid) var(--ease-smooth),
+        background var(--t-fast) var(--ease-smooth),
+        transform var(--t-fast) var(--ease-smooth);
     }
 
-    input::placeholder {
-      color: rgba(232, 240, 255, 0.46);
+    input::placeholder{ color: rgba(255,255,255,.45); }
+
+    input:hover,
+    select:hover{
+      border-color: rgba(255,255,255,.25);
+      background: rgba(255,255,255,.05);
     }
 
     input:focus,
-    select:focus {
-      outline: none;
-      border-color: rgba(246, 191, 29, 0.8);
-      box-shadow: 0 0 0 4px rgba(246, 191, 29, 0.16);
-      background: rgba(0, 0, 0, 0.32);
+    select:focus{
+      border-color: rgba(252,190,38,.78);
+      box-shadow: 0 0 0 4px rgba(252,190,38,.19);
+      background: rgba(255,255,255,.07);
     }
 
-    select {
+    select{
       appearance: none;
-      background-image: linear-gradient(45deg, transparent 50%, var(--brand) 50%), linear-gradient(135deg, var(--brand) 50%, transparent 50%);
-      background-position: calc(100% - 20px) calc(50% - 1px), calc(100% - 14px) calc(50% - 1px);
-      background-size: 6px 6px, 6px 6px;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+        linear-gradient(135deg, var(--accent) 50%, transparent 50%),
+        linear-gradient(to right, transparent, transparent);
+      background-position:
+        calc(100% - 18px) calc(50% + 1px),
+        calc(100% - 12px) calc(50% + 1px),
+        calc(100% - 2.5em) .65em;
+      background-size: 6px 6px, 6px 6px, 1px 2em;
       background-repeat: no-repeat;
-      padding-right: 42px;
+      padding-right: 44px;
     }
 
-    .help {
-      font-size: 0.87rem;
-      color: var(--muted);
+    select option{
+      background-color: #111216;
+      color: #fff;
+    }
+
+    .mini{
+      font-size: 13px;
+      color: var(--text-muted);
       margin-top: 8px;
-      line-height: 1.4;
+      line-height: 1.5;
     }
 
-    .grid-2 {
-      display: grid;
+    .row{
+      display:grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
+      margin-top: 14px;
     }
 
-    .divider {
-      height: 1px;
-      margin: 16px 0;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+    .divider{
+      height:1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+      margin: 18px 0;
     }
 
     .error,
-    .ok {
-      display: none;
+    .ok{
+      display:none;
       margin-top: 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid;
       padding: 12px;
+      border-radius: var(--radius-md);
       font-weight: 700;
-      font-size: 0.88rem;
-      line-height: 1.4;
+      font-size: 13px;
+      line-height: 1.45;
+      animation: softIn var(--t-mid) var(--ease-smooth);
     }
 
-    .error {
-      background: rgba(255, 107, 107, 0.14);
-      border-color: rgba(255, 107, 107, 0.36);
-      color: #ffd3d3;
+    .error{
+      background: rgba(255,114,114,.15);
+      border:1px solid rgba(255,114,114,.40);
+      color: #FFE8E8;
     }
 
-    .ok {
-      background: rgba(39, 217, 143, 0.16);
-      border-color: rgba(39, 217, 143, 0.35);
-      color: #d8ffec;
+    .ok{
+      background: rgba(252,190,38,.15);
+      border:1px solid rgba(252,190,38,.45);
+      color:#FFF3CC;
     }
 
-    .hidden {
-      display: none !important;
+    @keyframes softIn{
+      from{ opacity:0; transform: translateY(7px); }
+      to{ opacity:1; transform: translateY(0); }
     }
 
-    .result-wrap {
-      display: none;
-      margin-top: 16px;
+    .hidden{ display:none !important; }
+
+    .resultWrap{
+      display:none;
+      margin-top: 14px;
+      animation: resultIn var(--t-slow) var(--ease-smooth);
     }
 
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    @keyframes resultIn{
+      from{ opacity:0; transform: translateY(10px); }
+      to{ opacity:1; transform: translateY(0); }
     }
 
-    .result-card {
+    .resultGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .resultCard{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
       border-radius: 16px;
-      border: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.03);
-      padding: 14px;
-      transition: transform var(--normal), border-color var(--normal);
+      padding: 16px 15px;
+      min-height: 210px;
+      display:flex;
+      flex-direction:column;
+      transition:
+        transform var(--t-fast) var(--ease-smooth),
+        border-color var(--t-mid) var(--ease-smooth),
+        background var(--t-mid) var(--ease-smooth);
     }
 
-    .result-card:hover {
+    .resultCard:hover{
       transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255,255,255,.28);
+      background: rgba(255,255,255,.05);
     }
 
-    .result-card.max {
-      border-color: rgba(39, 217, 143, 0.35);
-      background: rgba(39, 217, 143, 0.08);
-    }
-
-    .result-label {
-      font-size: 0.76rem;
-      letter-spacing: 0.25px;
+    .resultLabel{
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 900;
+      letter-spacing:.26px;
       text-transform: uppercase;
-      color: var(--muted);
+    }
+
+    .resultValue{
+      margin-top: 8px;
+      font-size: clamp(24px, 4vw, 30px);
+      font-weight: 900;
+      line-height: 1.03;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .resultNote{
+      margin-top: auto;
+      padding-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.44;
+    }
+
+    .maxCard{
+      border-color: rgba(60,209,139,.34);
+      background: linear-gradient(180deg, rgba(60,209,139,.17), rgba(255,255,255,.03));
+    }
+
+    .economyBar{
+      grid-column: 1 / -1;
+      border-radius: 16px;
+      border:1px solid rgba(252,190,38,.36);
+      background: linear-gradient(180deg, rgba(252,190,38,.17), rgba(255,255,255,.03));
+      padding: 16px 15px;
+    }
+
+    .economyTitle{
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing:.26px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.84);
+      margin: 0;
+    }
+
+    .economyValue{
+      margin-top: 8px;
+      font-size: clamp(20px, 3.6vw, 26px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .section{ margin-top: 28px; }
+
+    .fiscalCard{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01) 40%, rgba(0,0,0,.14)),
+        var(--panel-2);
+      border: 1px solid rgba(252,190,38,.28);
+      padding: clamp(20px, 2.6vw, 25px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .fiscalTag{
+      color: var(--accent);
+      font-weight: 900;
+      letter-spacing:.9px;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+
+    .fiscalTitle{
+      margin:0 0 12px;
+      font-family: var(--font-title);
+      text-transform: uppercase;
+      letter-spacing:.35px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.04;
+    }
+
+    .fiscalText{
+      margin:0 0 14px;
+      color: var(--text-soft);
+      line-height: 1.58;
+      font-size: 15px;
+    }
+
+    .fiscalList{
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-soft);
+      line-height: 1.62;
       font-weight: 700;
     }
 
-    .result-value {
-      margin-top: 8px;
-      font-size: clamp(1.45rem, 4.2vw, 2rem);
-      font-weight: 800;
-      font-family: "Sora", "Barlow", sans-serif;
-    }
+    .fiscalList li{ margin: 6px 0; }
 
-    .result-note {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      color: var(--muted);
+    .fiscalResult{
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(60,209,139,.13);
+      border:1px solid rgba(60,209,139,.36);
+      color: #F0FFF8;
+      font-weight: 800;
       line-height: 1.45;
     }
 
-    .economy {
-      grid-column: 1 / -1;
-      border-radius: 16px;
-      border: 1px solid rgba(39, 217, 143, 0.34);
-      background: linear-gradient(170deg, rgba(39, 217, 143, 0.22), rgba(39, 217, 143, 0.08) 42%, rgba(255, 255, 255, 0.02));
-      padding: 14px;
+    .privacy{
+      margin-top: 16px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01) 40%, rgba(0,0,0,.14)),
+        var(--panel-3);
+      border:1px solid rgba(255,255,255,.13);
+      padding: clamp(18px, 2.4vw, 22px);
     }
 
-    .section {
-      margin-top: 20px;
+    .privacyTitle{
+      margin:0 0 10px;
+      font-family: var(--font-title);
+      text-transform: uppercase;
+      letter-spacing:.35px;
+      font-size: clamp(20px, 3.4vw, 28px);
+      line-height: 1.05;
     }
 
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translate(-50%, 24px);
-      z-index: 60;
-      min-width: min(480px, calc(100vw - 24px));
-      max-width: calc(100vw - 24px);
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(5, 14, 30, 0.88);
-      backdrop-filter: blur(10px);
-      color: var(--txt);
-      padding: 12px 14px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity var(--normal), transform var(--normal);
-      box-shadow: var(--shadow);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    footer {
-      margin-top: 22px;
+    footer{
+      margin-top: 24px;
+      color: var(--text-muted);
+      font-size: 12px;
       padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      color: rgba(232, 240, 255, 0.62);
-      font-size: 0.84rem;
+      border-top: 1px solid rgba(255,255,255,.13);
+      background: transparent;
     }
 
-    .reveal {
+    .reveal{
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity var(--slow), transform var(--slow);
+      transform: translate3d(0, 16px, 0);
+      transition:
+        opacity var(--t-slow) var(--ease-smooth),
+        transform var(--t-slow) var(--ease-smooth);
+      will-change: transform, opacity;
     }
 
-    .reveal.is-visible {
+    .reveal.is-visible{
       opacity: 1;
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
 
-    @media (max-width: 940px) {
-      .hero-grid {
+    @media (max-width: 980px){
+      .gridHero,
+      .row,
+      .resultGrid{
         grid-template-columns: 1fr;
       }
 
-      .grid-2,
-      .result-grid {
-        grid-template-columns: 1fr;
+      .resultCard{
+        min-height: auto;
       }
+
+      .card:hover,
+      .resultCard:hover,
+      .badge:hover{
+        transform: none;
+      }
+
+      body::after{ display:none; }
     }
 
-    @media (max-width: 640px) {
-      .container {
-        width: min(var(--max), 100% - 18px);
-        padding-top: 18px;
-      }
-
-      .card {
-        padding: 16px;
-        border-radius: 16px;
-      }
-
-      .actions .btn {
-        width: 100%;
-      }
+    @media (max-width: 680px){
+      .wrap{ padding-bottom: 84px; }
+      .topbar{ margin-bottom: 18px; }
+      .btn,
+      .ctaRow .btn{ width: 100%; }
+      .pill{ font-size: 11px; }
+      h1{ letter-spacing: .25px; }
+      .card,
+      .fiscalCard,
+      .privacy{ border-radius: 16px; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation: none !important;
-        transition: none !important;
+    @media (prefers-reduced-motion: reduce){
+      html{ scroll-behavior: auto; }
+      *, *::before, *::after{
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
       }
+      .reveal{ opacity: 1; transform: none; }
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header class="topbar reveal">
-      <div class="chip"><span class="dot"></span> Simulador PEC IPVA</div>
-      <div class="chip-soft">Teto maximo: <strong>1% da FIPE</strong></div>
-    </header>
 
-    <main class="hero-grid">
-      <section class="card reveal">
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="badge"><span class="badgeDot"></span> PEC IPVA</div>
+      <div class="pill">teto com a PEC: <strong>1% FIPE</strong></div>
+    </div>
+
+    <div class="gridHero">
+      <section class="card">
         <h1>Descubra quanto seu IPVA pode cair</h1>
         <p class="sub">
-          Simule o valor atual no seu estado e compare com o teto de 1% da FIPE.
-          O objetivo e mostrar sua economia estimada de forma simples.
+          O dep. Kim Kataguiri conseguiu as assinaturas necessárias para protocolar a PEC que vai calcular o seu IPVA pelo peso,
+          além de garantir que esse valor não poderá ultrapassar 1% do valor do carro na tabela FIPE.
         </p>
 
-        <ul class="bullet-list">
-          <li>Layout adaptado para celular, tablet e desktop.</li>
-          <li>Animacoes suaves para transicao e leitura da pagina.</li>
-          <li>Microinteracoes para botao, cards e campos de formulario.</li>
+        <div class="ctaRow">
+          <button class="btn btnPrimary" id="btnSimular1">Simular agora</button>
+        </div>
+
+        <ul class="bullets">
+          <li><span class="gdot"></span><span>Saiba agora quanto você irá economizar se essa PEC for aprovada</span></li>
+          <li><span class="gdot"></span><span>Importante: o teto é o MÁXIMO — pelo peso, pode ficar ainda mais barato</span></li>
+          <li><span class="gdot"></span><span>Participe dos nossos grupos, <a href="https://kimkataguiri.com.br/whatsapp/" target="_blank" rel="noopener">clique aqui</a>.</span></li>
         </ul>
 
-        <div class="actions">
-          <button class="btn btn-primary" id="btnSimular1">Simular agora</button>
-          <a class="btn btn-ghost" href="#privacidade">Politica de privacidade</a>
+        <div class="ctaRow">
+          <button class="btn btnPrimary" id="btnSimular2">Simular agora</button>
+          <a class="btn btnGhost" href="#privacidade">Política de Privacidade</a>
         </div>
       </section>
 
-      <section class="card reveal" id="calc">
-        <h2 class="title-2">Simulador</h2>
+      <section class="card" id="calc">
+        <div class="title2">Simulador (comparativo)</div>
 
-        <div class="field">
+        <div>
           <label for="valorFipe">Valor do carro na tabela FIPE (R$)</label>
-          <input id="valorFipe" inputmode="numeric" placeholder="Ex.: 43000,00" />
-          <p class="help">Nao sabe o valor? Consulte em <a href="https://veiculos.fipe.org.br" target="_blank" rel="noopener">veiculos.fipe.org.br</a>.</p>
+          <input id="valorFipe" inputmode="numeric" placeholder="Ex.: 43.000,00" />
+          <div class="mini">
+            Não sabe o valor? <a href="https://veiculos.fipe.org.br" target="_blank" rel="noopener">Consulte a tabela FIPE aqui.</a>
+          </div>
         </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="estado">Estado do veiculo (UF)</label>
+        <div class="row">
+          <div>
+            <label for="estado">Estado do veículo (obrigatório)</label>
             <select id="estado" required>
               <option value="">Selecione</option>
               <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option>
@@ -560,12 +809,15 @@
               <option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option>
               <option>SP</option><option>SE</option><option>TO</option>
             </select>
+            <div class="mini">
+              Estimativa para carro de passeio, usando alíquota padrão do estado. Pode variar por categoria do veículo e regras locais.
+            </div>
           </div>
 
-          <div class="field">
+          <div>
             <label>&nbsp;</label>
-            <button class="btn btn-primary" id="btnContinuar" style="width:100%;">Continuar</button>
-            <p class="help">Para ver o resultado completo, preencha seus dados.</p>
+            <button class="btn btnPrimary" id="btnContinuar" style="width:100%;">Continuar</button>
+            <div class="mini">Para ver o resultado, é necessário se inscrever.</div>
           </div>
         </div>
 
@@ -573,79 +825,105 @@
 
         <div id="leadGate" class="hidden">
           <div class="divider"></div>
-          <h3 class="title-2">Inscreva-se para ver o resultado</h3>
+          <div class="title2">Para ver o cálculo, inscreva-se</div>
 
-          <div class="grid-2">
-            <div class="field">
+          <div class="row">
+            <div>
               <label for="nome">Nome</label>
               <input id="nome" autocomplete="name" placeholder="Seu nome" />
             </div>
-            <div class="field">
+            <div>
               <label for="whats">WhatsApp (com DDD)</label>
               <input id="whats" inputmode="numeric" placeholder="(11) 91234-5678" />
             </div>
           </div>
 
-          <div class="field">
+          <div style="margin-top:12px;">
             <label for="email">E-mail</label>
-            <input id="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" />
+            <input id="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" />
           </div>
 
-          <div class="field" style="display:flex; gap:10px; align-items:flex-start;">
+          <div style="display:flex; gap:10px; align-items:flex-start; margin-top:12px; color: var(--muted); font-size:12px;">
             <input id="lgpd" type="checkbox" style="width:18px; height:18px; margin-top:2px;" />
-            <label for="lgpd" style="margin:0; text-transform:none; font-size:0.87rem; color:var(--muted); font-weight:600;">
-              Concordo em receber comunicacoes e aceito a politica de privacidade.
-            </label>
+            <div>Concordo em receber comunicações e aceito a <a href="#privacidade">Política de Privacidade</a>.</div>
           </div>
 
-          <button class="btn btn-primary" id="btnEnviarLead" style="width:100%; margin-top:10px;">Ver meu resultado</button>
+          <button class="btn btnPrimary" id="btnEnviarLead" style="width:100%; margin-top:12px;">
+            Ver meu resultado
+          </button>
 
           <div class="error" id="leadError"></div>
           <div class="ok" id="leadOk"></div>
         </div>
 
-        <div class="result-wrap" id="resultWrap">
+        <div class="resultWrap" id="resultWrap">
           <div class="divider"></div>
 
-          <div class="result-grid">
-            <div class="result-card">
-              <div class="result-label">IPVA hoje (estimado)</div>
-              <div class="result-value" id="rAtual">R$ 0,00</div>
-              <div class="result-note">Estimativa: FIPE x aliquota do estado para carro de passeio.</div>
+          <div class="resultGrid">
+            <div class="resultCard">
+              <div class="resultLabel">IPVA hoje (estimado)</div>
+              <div class="resultValue" id="rAtual">R$ 0,00</div>
+              <div class="resultNote">
+                FIPE × alíquota do estado (carro de passeio). Pode variar por categoria do veículo e regras locais.
+              </div>
             </div>
 
-            <div class="result-card max">
-              <div class="result-label">Com a PEC (teto maximo)</div>
-              <div class="result-value" id="rTeto">R$ 0,00</div>
-              <div class="result-note">No maximo 1% do valor FIPE.</div>
+            <div class="resultCard maxCard">
+              <div class="resultLabel">Com a PEC (teto máximo)</div>
+              <div class="resultValue" id="rTeto">R$ 0,00</div>
+              <div class="resultNote">No máximo 1% do valor FIPE.</div>
             </div>
 
-            <div class="economy">
-              <div class="result-label">Sua economia estimada</div>
-              <div class="result-value" id="rEconomiaBar">R$ 0,00</div>
-              <div class="result-note" id="rEconomiaNote">O valor final pode ser ainda menor dependendo das regras da proposta.</div>
+            <div class="economyBar">
+              <p class="economyTitle">Você economizaria (pelo teto)</p>
+              <div class="economyValue" id="rEconomiaBar">R$ 0,00</div>
+              <div class="resultNote" id="rEconomiaNote">
+                Importante: esse é o valor máximo. Como o cálculo passará a considerar o peso do veículo,
+                o valor final pode ser ainda menor.
+              </div>
             </div>
           </div>
 
           <div class="divider"></div>
-          <p class="help" id="aliquotaInfo"></p>
+          <div class="mini" id="aliquotaInfo"></div>
         </div>
       </section>
-    </main>
+    </div>
 
-    <section class="card section reveal" id="privacidade">
-      <h3>Politica de Privacidade</h3>
-      <p class="sub" style="margin-top:0;">
-        Coletamos nome, WhatsApp e e-mail para enviar comunicacoes e atualizacoes.
-        Voce pode solicitar remocao dos dados a qualquer momento.
+    <section class="section fiscalCard" id="responsabilidade">
+      <p class="fiscalTag">Responsabilidade fiscal</p>
+      <h2 class="fiscalTitle">De onde vem a compensação da redução do IPVA?</h2>
+      <p class="fiscalText">
+        A PEC não reduz imposto sem indicar fontes de custeio. A proposta prevê medidas estruturais para compensar a diminuição da arrecadação, mantendo equilíbrio fiscal.
       </p>
-      <p class="help" style="margin-top:10px;">Contato para remocao: [seu-email@dominio.com]</p>
+      <ul class="fiscalList">
+        <li>Corte de 50% das emendas parlamentares</li>
+        <li>Revisão da Sudam e Sudene (75% do teto)</li>
+        <li>Revisão de incentivos automotivos (N/NE/CO)</li>
+        <li>Teto de gastos com publicidade (Art. 139)</li>
+        <li>Combate efetivo aos supersalários (teto real)</li>
+      </ul>
+      <div class="fiscalResult">
+        Resultado: redução de imposto com compensação prevista e responsabilidade fiscal.
+      </div>
     </section>
 
-    <footer>© <span id="year"></span> - Simulador PEC IPVA</footer>
-  </div>
+    <section class="section privacy" id="privacidade">
+      <h3 class="privacyTitle">Política de Privacidade</h3>
+      <p class="sub" style="margin:0;">
+        Coletamos nome, WhatsApp e e-mail para envio de comunicações e atualizações.
+        Também registramos o estado e o valor FIPE informado para segmentação e análise do impacto.
+        Você pode solicitar remoção a qualquer momento.
+      </p>
+      <p class="mini" style="margin-top:10px;">
+        Contato para remoção: <span style="opacity:.9; font-weight:800;">[coloque seu e-mail de contato]</span>
+      </p>
+    </section>
 
-  <div class="toast" id="toast"></div>
+    <footer>
+      © <span id="year"></span> — Simulador PEC IPVA • v7
+    </footer>
+  </div>
 
   <script>
     const LEAD_WEBHOOK_URL = "COLE_AQUI_A_URL_DO_SEU_WEBHOOK";
@@ -660,43 +938,12 @@
 
     const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
-    const $$ = (selector) => document.querySelector(selector);
-    const $$$ = (selector) => Array.from(document.querySelectorAll(selector));
+    function onlyDigits(str){ return (str || "").replace(/\D+/g, ""); }
 
-    const valorFipeEl = $$("#valorFipe");
-    const estadoEl = $$("#estado");
-    const btnContinuar = $$("#btnContinuar");
-    const btnSimular1 = $$("#btnSimular1");
-    const calcError = $$("#calcError");
-
-    const leadGate = $$("#leadGate");
-    const nomeEl = $$("#nome");
-    const whatsEl = $$("#whats");
-    const emailEl = $$("#email");
-    const lgpdEl = $$("#lgpd");
-    const btnEnviarLead = $$("#btnEnviarLead");
-    const leadError = $$("#leadError");
-    const leadOk = $$("#leadOk");
-
-    const resultWrap = $$("#resultWrap");
-    const rAtual = $$("#rAtual");
-    const rTeto = $$("#rTeto");
-    const rEconomiaBar = $$("#rEconomiaBar");
-    const rEconomiaNote = $$("#rEconomiaNote");
-    const aliquotaInfo = $$("#aliquotaInfo");
-    const toast = $$("#toast");
-
-    let pendingCalc = null;
-    let toastTimer;
-
-    function onlyDigits(str) {
-      return (str || "").replace(/\D+/g, "");
-    }
-
-    function parseBRLToNumber(masked) {
-      const s = String(masked || "").trim();
+    function parseBRLToNumber(masked){
+      const s = (masked || "").toString().trim();
       if (!s) return NaN;
-      if (s.includes(",")) {
+      if (s.includes(",")){
         const normalized = s.replace(/\./g, "").replace(",", ".");
         const n = Number(normalized);
         return Number.isFinite(n) ? n : NaN;
@@ -705,129 +952,90 @@
       return Number.isFinite(n) ? n : NaN;
     }
 
-    function formatBRLInput(el) {
+    function formatBRLInput(el){
       const digits = onlyDigits(el.value);
-      if (!digits) {
-        el.value = "";
-        return;
-      }
+      if (!digits){ el.value = ""; return; }
       const value = Number(digits) / 100;
-      el.value = value.toLocaleString("pt-BR", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
+      el.value = value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function formatWhats(el) {
+    function formatWhats(el){
       const d = onlyDigits(el.value).slice(0, 11);
-      if (!d) {
-        el.value = "";
-        return;
-      }
-      if (d.length >= 11) {
-        el.value = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7, 11)}`;
+      if (d.length === 0){ el.value = ""; return; }
+      if (d.length >= 11){
+        el.value = "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7,11);
       } else {
-        el.value = `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6, 10)}`;
+        el.value = "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6,10);
       }
     }
 
-    function showToast(message) {
-      clearTimeout(toastTimer);
-      toast.textContent = message;
-      toast.classList.add("show");
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
-    }
-
-    function addRipple(event) {
-      const btn = event.currentTarget;
-      const rect = btn.getBoundingClientRect();
-      const span = document.createElement("span");
-      span.className = "ripple";
-      span.style.left = `${event.clientX - rect.left}px`;
-      span.style.top = `${event.clientY - rect.top}px`;
-      btn.appendChild(span);
-      setTimeout(() => span.remove(), 600);
-    }
-
-    function scrollToCalc() {
-      $$("#calc").scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => valorFipeEl.focus(), 320);
-    }
-
-    function getUTMs() {
+    function getUTMs(){
       const params = new URLSearchParams(window.location.search);
-      const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+      const keys = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
       const utm = {};
-      for (const key of keys) {
-        const value = params.get(key);
-        if (value) utm[key] = value;
+      for (const k of keys){
+        const v = params.get(k);
+        if (v) utm[k] = v;
       }
       return utm;
     }
 
-    function revealOnScroll() {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.18 });
-
-      $$$(".reveal").forEach((el, index) => {
-        el.style.transitionDelay = `${index * 60}ms`;
-        observer.observe(el);
-      });
+    function scrollToCalc(){
+      document.getElementById("calc").scrollIntoView({ behavior:"smooth", block:"start" });
+      setTimeout(() => document.getElementById("valorFipe")?.focus(), 450);
     }
 
-    function animateMoney(el, value) {
-      const duration = 680;
-      const start = performance.now();
-      const from = 0;
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("btnSimular1").addEventListener("click", scrollToCalc);
+    document.getElementById("btnSimular2").addEventListener("click", scrollToCalc);
 
-      function frame(now) {
-        const t = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const current = from + (value - from) * eased;
-        el.textContent = brl.format(current);
-        if (t < 1) requestAnimationFrame(frame);
-      }
+    const valorFipeEl = document.getElementById("valorFipe");
+    const estadoEl = document.getElementById("estado");
+    const btnContinuar = document.getElementById("btnContinuar");
+    const calcError = document.getElementById("calcError");
 
-      requestAnimationFrame(frame);
-    }
+    const leadGate = document.getElementById("leadGate");
+    const nomeEl = document.getElementById("nome");
+    const whatsEl = document.getElementById("whats");
+    const emailEl = document.getElementById("email");
+    const lgpdEl = document.getElementById("lgpd");
+    const btnEnviarLead = document.getElementById("btnEnviarLead");
+    const leadError = document.getElementById("leadError");
+    const leadOk = document.getElementById("leadOk");
 
-    function clearMessageBoxes() {
+    const resultWrap = document.getElementById("resultWrap");
+    const rAtual = document.getElementById("rAtual");
+    const rTeto = document.getElementById("rTeto");
+    const rEconomiaBar = document.getElementById("rEconomiaBar");
+    const rEconomiaNote = document.getElementById("rEconomiaNote");
+    const aliquotaInfo = document.getElementById("aliquotaInfo");
+
+    let pendingCalc = null;
+
+    valorFipeEl.addEventListener("input", () => formatBRLInput(valorFipeEl));
+    whatsEl.addEventListener("input", () => formatWhats(whatsEl));
+
+    function validateCalcInputs(){
       calcError.style.display = "none";
       calcError.textContent = "";
-      leadError.style.display = "none";
-      leadError.textContent = "";
-      leadOk.style.display = "none";
-      leadOk.textContent = "";
-    }
-
-    function validateCalcInputs() {
-      calcError.style.display = "none";
       resultWrap.style.display = "none";
 
       const estado = (estadoEl.value || "").trim();
       const fipe = parseBRLToNumber(valorFipeEl.value);
 
-      if (!Number.isFinite(fipe) || fipe <= 0) {
-        calcError.textContent = "Informe um valor FIPE valido.";
+      if (!Number.isFinite(fipe) || fipe <= 0){
+        calcError.textContent = "Informe um valor FIPE válido (ex.: 43.000,00).";
         calcError.style.display = "block";
         return null;
       }
-
-      if (!estado) {
-        calcError.textContent = "Selecione seu estado.";
+      if (!estado){
+        calcError.textContent = "Selecione o seu estado (obrigatório).";
         calcError.style.display = "block";
         return null;
       }
-
       const aliq = ALIQUOTA_CARRO[estado];
-      if (!aliq) {
-        calcError.textContent = "Nao foi possivel obter a aliquota para esse estado.";
+      if (!aliq){
+        calcError.textContent = "Não encontrei a alíquota para esse estado. (UF inválida?)";
         calcError.style.display = "block";
         return null;
       }
@@ -839,40 +1047,24 @@
       return { estado, fipe, aliq, ipvaHoje, tetoPEC, economia };
     }
 
-    async function submitLead(payload) {
-      if (!LEAD_WEBHOOK_URL || LEAD_WEBHOOK_URL.includes("COLE_AQUI")) return false;
-
-      const res = await fetch(LEAD_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) throw new Error(`Webhook retornou ${res.status}`);
-      return true;
-    }
-
-    btnSimular1.addEventListener("click", scrollToCalc);
-
-    valorFipeEl.addEventListener("input", () => formatBRLInput(valorFipeEl));
-    whatsEl.addEventListener("input", () => formatWhats(whatsEl));
-
     btnContinuar.addEventListener("click", () => {
-      clearMessageBoxes();
       const c = validateCalcInputs();
       if (!c) return;
+
       pendingCalc = c;
       leadGate.classList.remove("hidden");
-      leadGate.scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => nomeEl.focus(), 320);
-      showToast("Dados validados. Complete seu cadastro para ver o resultado.");
+      leadGate.scrollIntoView({ behavior:"smooth", block:"start" });
+      setTimeout(() => nomeEl.focus(), 350);
     });
 
     btnEnviarLead.addEventListener("click", async () => {
-      clearMessageBoxes();
+      leadError.style.display = "none";
+      leadOk.style.display = "none";
+      leadError.textContent = "";
+      leadOk.textContent = "";
 
-      if (!pendingCalc) {
-        leadError.textContent = "Primeiro valide FIPE e estado.";
+      if (!pendingCalc){
+        leadError.textContent = "Primeiro preencha FIPE e Estado e clique em Continuar.";
         leadError.style.display = "block";
         return;
       }
@@ -881,23 +1073,23 @@
       const whatsDigits = onlyDigits(whatsEl.value);
       const email = (emailEl.value || "").trim();
 
-      if (nome.length < 2) {
+      if (nome.length < 2){
         leadError.textContent = "Informe seu nome.";
         leadError.style.display = "block";
         return;
       }
-      if (!(whatsDigits.length === 10 || whatsDigits.length === 11)) {
-        leadError.textContent = "Informe um WhatsApp valido com DDD.";
+      if (!(whatsDigits.length === 10 || whatsDigits.length === 11)){
+        leadError.textContent = "Informe um WhatsApp válido com DDD (10 ou 11 dígitos).";
         leadError.style.display = "block";
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        leadError.textContent = "Informe um e-mail valido.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        leadError.textContent = "Informe um e-mail válido.";
         leadError.style.display = "block";
         return;
       }
-      if (!lgpdEl.checked) {
-        leadError.textContent = "Confirme o consentimento para continuar.";
+      if (!lgpdEl.checked){
+        leadError.textContent = "Para continuar, marque o consentimento (LGPD).";
         leadError.style.display = "block";
         return;
       }
@@ -922,54 +1114,114 @@
       };
 
       btnEnviarLead.disabled = true;
-      btnEnviarLead.style.opacity = "0.75";
+      btnEnviarLead.style.opacity = ".75";
       btnEnviarLead.textContent = "Enviando...";
 
-      try {
-        const sent = await submitLead(payload);
-        if (!sent) {
-          console.log("Webhook nao configurado. Payload:", payload);
-          leadOk.textContent = "Cadastro salvo localmente para teste. Configure o webhook para envio real.";
+      try{
+        if (LEAD_WEBHOOK_URL && !LEAD_WEBHOOK_URL.includes("COLE_AQUI")){
+          const res = await fetch(LEAD_WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Falha no webhook: " + res.status);
         } else {
-          leadOk.textContent = "Cadastro enviado com sucesso.";
+          console.log("Webhook não configurado. Payload do lead:", payload);
+          leadOk.textContent = "Inscrição registrada. (Configurar webhook para capturar no sistema.)";
+          leadOk.style.display = "block";
         }
-        leadOk.style.display = "block";
-      } catch (err) {
+      }catch(err){
         console.error(err);
-        leadOk.textContent = "Cadastro concluido, mas houve falha no envio externo. Verifique o webhook.";
+        leadOk.textContent = "Inscrição registrada. (Configurar webhook para capturar no sistema.)";
         leadOk.style.display = "block";
-      } finally {
+      }finally{
         btnEnviarLead.disabled = false;
         btnEnviarLead.style.opacity = "1";
         btnEnviarLead.textContent = "Ver meu resultado";
       }
 
       const aliqPct = (pendingCalc.aliq * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-      animateMoney(rAtual, pendingCalc.ipvaHoje);
-      animateMoney(rTeto, pendingCalc.tetoPEC);
-      animateMoney(rEconomiaBar, pendingCalc.economia);
 
-      if (pendingCalc.economia > 0) {
+      rAtual.textContent = brl.format(pendingCalc.ipvaHoje);
+      rTeto.textContent = brl.format(pendingCalc.tetoPEC);
+      rEconomiaBar.textContent = brl.format(pendingCalc.economia);
+
+      if (pendingCalc.economia > 0){
         const pct = (pendingCalc.economia / pendingCalc.ipvaHoje) * 100;
         const pctStr = pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
-        rEconomiaNote.textContent = `Economia estimada de ${brl.format(pendingCalc.economia)} (aprox. ${pctStr}% a menos), considerando o teto de 1%.`;
+        rEconomiaNote.textContent =
+          `Você economizaria ${brl.format(pendingCalc.economia)} (≈ ${pctStr}% a menos) considerando apenas o teto de 1%. ` +
+          `Importante: pelo peso, o valor pode ficar ainda mais barato.`;
       } else {
-        rEconomiaNote.textContent = "Pelo teto de 1%, nao ha economia nesta simulacao. Com outras regras, o valor ainda pode mudar.";
+        rEconomiaNote.textContent =
+          `Pelo teto de 1%, sua economia estimada é R$ 0,00 (seu IPVA estimado já está no nível do teto ou abaixo). ` +
+          `Importante: pelo peso, o valor pode ficar ainda mais barato.`;
       }
 
-      aliquotaInfo.textContent = `Aliquota usada no estado ${pendingCalc.estado}: ${aliqPct}% para carro de passeio. O teto da PEC e 1% da FIPE.`;
+      aliquotaInfo.textContent =
+        `Estimativa usada no seu estado (${pendingCalc.estado}) para carro de passeio: alíquota de ${aliqPct}%. ` +
+        `O teto da PEC é 1% da FIPE. (Alíquotas podem variar por categoria do veículo e regras locais.)`;
 
       resultWrap.style.display = "block";
-      resultWrap.scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast("Resultado atualizado com sucesso.");
+      resultWrap.scrollIntoView({ behavior:"smooth", block:"start" });
     });
-
-    $$$(".btn").forEach((btn) => {
-      btn.addEventListener("click", addRipple);
-    });
-
-    $$("#year").textContent = String(new Date().getFullYear());
-    revealOnScroll();
   </script>
+<script>
+  (() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const revealTargets = document.querySelectorAll(".topbar, .gridHero > .card, .fiscalCard, .privacy, footer");
+    revealTargets.forEach((el, idx) => {
+      el.classList.add("reveal");
+      el.style.transitionDelay = `${Math.min(idx * 45, 180)}ms`;
+    });
+
+    if (!prefersReducedMotion && "IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.18 });
+
+      revealTargets.forEach((el) => observer.observe(el));
+    } else {
+      revealTargets.forEach((el) => el.classList.add("is-visible"));
+    }
+
+    if (!prefersReducedMotion) {
+      document.querySelectorAll(".btn").forEach((btn) => {
+        btn.addEventListener("pointerdown", (event) => {
+          const rect = btn.getBoundingClientRect();
+          const pulse = document.createElement("span");
+          pulse.className = "tapPulse";
+          pulse.style.left = `${event.clientX - rect.left}px`;
+          pulse.style.top = `${event.clientY - rect.top}px`;
+          btn.appendChild(pulse);
+          setTimeout(() => pulse.remove(), 360);
+        }, { passive: true });
+      });
+
+      const surfaces = document.querySelectorAll(".card, .fiscalCard, .privacy");
+      surfaces.forEach((surface) => {
+        surface.addEventListener("pointermove", (event) => {
+          const rect = surface.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          surface.style.setProperty("--mx", `${x}%`);
+          surface.style.setProperty("--my", `${y}%`);
+          surface.classList.add("is-hover");
+        }, { passive: true });
+
+        surface.addEventListener("pointerleave", () => {
+          surface.classList.remove("is-hover");
+        });
+      });
+    }
+  })();
+</script>
 </body>
 </html>
+
