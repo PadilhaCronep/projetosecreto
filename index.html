@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Redução do IPVA — Simulador (PEC 1%)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#060A12;
+      --panel:#0B1220;
+      --panel2:#08101D;
+      --panel3:#070D18;
+
+      --line: rgba(255,255,255,.10);
+      --line2: rgba(255,255,255,.07);
+
+      --text:#EAF0FF;
+      --muted: rgba(234,240,255,.70);
+
+      --yellow:#F6C21C;
+      --yellow2:#FFD34A;
+
+      --green:#2ECC71;
+
+      --shadow: 0 24px 80px rgba(0,0,0,.55);
+      --radius: 18px;
+
+      --font: "Montserrat", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --fontTitle: "Oswald", "Montserrat", ui-sans-serif, system-ui;
+      --max: 1040px;
+    }
+
+    /* ==========================
+       FIX FUNDO CORTANDO / BRANCO
+       ========================== */
+    html{
+      background: #060A12;      /* fallback anti-branco */
+      min-height: 100%;
+      height: auto;
+      color-scheme: dark;
+    }
+
+    body{
+      min-height: 100vh;        /* garante altura da tela */
+      height: auto;
+      margin: 0;
+
+      background-color: #060A12; /* fallback anti-branco */
+      background-image:
+        radial-gradient(1200px 800px at 12% -10%, rgba(246,194,28,.15), transparent 55%),
+        radial-gradient(900px 700px at 88% -5%, rgba(46,204,113,.10), transparent 55%),
+        linear-gradient(180deg, #060A12 0%, #050814 60%, #04060E 100%);
+      background-repeat: no-repeat;
+      background-size: cover;        /* evita faixas brancas */
+      background-attachment: fixed;  /* contínuo no desktop */
+
+      overscroll-behavior: none;     /* evita “borracha” mostrar branco em alguns devices */
+
+      font-family: var(--font);
+      color: var(--text);
+    }
+
+    /* não usar height:100% pq pode cortar fundo em alguns cenários */
+    *{ box-sizing:border-box; }
+
+    a{ color: var(--yellow); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+
+    .wrap{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-weight:900;
+      letter-spacing:.3px;
+      padding:10px 12px;
+      border-radius:999px;
+      border: 1px solid rgba(246,194,28,.35);
+      background: linear-gradient(180deg, rgba(246,194,28,.10), rgba(255,255,255,.02));
+      color: var(--text);
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .badgeDot{
+      width:10px; height:10px; border-radius:999px;
+      background: var(--yellow);
+      box-shadow: 0 0 0 4px rgba(246,194,28,.18);
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:12px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      color: var(--muted);
+    }
+    .pill strong{ color: var(--text); }
+
+    .gridHero{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    @media (max-width: 920px){
+      .gridHero{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01) 35%, rgba(0,0,0,.10)),
+        var(--panel);
+      border:1px solid var(--line2);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-family: var(--fontTitle);
+      font-weight: 700;
+      letter-spacing:.4px;
+      text-transform: uppercase;
+      font-size: 44px;
+      line-height: 1.02;
+    }
+    @media (max-width: 520px){
+      h1{ font-size: 36px; }
+    }
+    .sub{
+      margin:0 0 14px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .ctaRow{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top: 16px;
+    }
+
+    .btn{
+      appearance:none;
+      border:0;
+      cursor:pointer;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 900;
+      letter-spacing:.2px;
+      transition: transform .06s ease, opacity .2s ease, box-shadow .2s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      user-select:none;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btnPrimary{
+      background: linear-gradient(180deg, var(--yellow2), var(--yellow));
+      color: #08101D;
+      box-shadow: 0 16px 34px rgba(246,194,28,.18);
+    }
+    .btnPrimary:hover{ opacity:.95; }
+    .btnGhost{
+      background: rgba(255,255,255,.02);
+      border:1px solid var(--line);
+      color: var(--text);
+    }
+    .btnGhost:hover{
+      box-shadow: 0 14px 32px rgba(0,0,0,.28);
+    }
+
+    .bullets{
+      list-style:none;
+      padding:0;
+      margin: 18px 0 0;
+      display:grid;
+      gap:12px;
+    }
+    .bullets li{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      color: var(--text);
+      font-size: 16px;
+    }
+    .gdot{
+      width:12px;
+      height:12px;
+      border-radius:999px;
+      margin-top: 4px;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(46,204,113,.18);
+      flex: 0 0 auto;
+    }
+
+    .title2{
+      margin:0 0 10px;
+      font-family: var(--fontTitle);
+      text-transform: uppercase;
+      letter-spacing:.35px;
+      font-size: 22px;
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing:.2px;
+      margin: 0 0 8px;
+    }
+
+    input, select{
+      width:100%;
+      padding: 14px 14px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.20);
+      color: var(--text);
+      outline:none;
+      font-size: 15px;
+    }
+    input:focus, select:focus{
+      border-color: rgba(246,194,28,.55);
+      box-shadow: 0 0 0 4px rgba(246,194,28,.14);
+    }
+
+    /* ==== FIX MENU BRANCO DO SELECT ==== */
+    select{
+      background-color: rgba(0,0,0,.28);
+      color: var(--text);
+      border-color: rgba(246,194,28,.25);
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--yellow) 50%),
+        linear-gradient(135deg, var(--yellow) 50%, transparent 50%),
+        linear-gradient(to right, transparent, transparent);
+      background-position:
+        calc(100% - 18px) calc(1.2em + 2px),
+        calc(100% - 12px) calc(1.2em + 2px),
+        calc(100% - 2.6em) 0.55em;
+      background-size:
+        6px 6px,
+        6px 6px,
+        1px 2.2em;
+      background-repeat: no-repeat;
+      padding-right: 44px;
+    }
+    select option{
+      background-color: #0B1220;
+      color: #EAF0FF;
+    }
+    select option:checked{
+      background-color: #122447;
+      color: #EAF0FF;
+    }
+    select:-moz-focusring{ color: transparent; text-shadow: 0 0 0 var(--text); }
+
+    .mini{
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    @media (max-width: 920px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,.08);
+      margin: 16px 0;
+    }
+
+    .error{
+      display:none;
+      margin-top: 12px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(239,68,68,.14);
+      border:1px solid rgba(239,68,68,.30);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .ok{
+      display:none;
+      margin-top: 12px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(246,194,28,.92);
+      border:1px solid rgba(246,194,28,.55);
+      color:#08101D;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .hidden{ display:none !important; }
+
+    .resultWrap{ display:none; margin-top: 14px; }
+    .resultGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 920px){
+      .resultGrid{ grid-template-columns: 1fr; }
+    }
+    .resultCard{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.02);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .resultLabel{
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 900;
+      letter-spacing:.25px;
+      text-transform: uppercase;
+    }
+    .resultValue{
+      margin-top: 6px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+    .resultNote{
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .maxCard{
+      border-color: rgba(46,204,113,.25);
+      background: rgba(46,204,113,.07);
+    }
+    .economyBar{
+      grid-column: 1 / -1;
+      border-radius: 18px;
+      border:1px solid rgba(46,204,113,.25);
+      background: linear-gradient(180deg, rgba(46,204,113,.15), rgba(255,255,255,.02));
+      padding: 14px;
+    }
+    .economyTitle{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing:.25px;
+      text-transform: uppercase;
+      color: rgba(234,240,255,.85);
+      margin: 0;
+    }
+    .economyValue{
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #EFFFF6;
+    }
+
+    .section{ margin-top: 22px; }
+
+    .fiscalCard{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01) 40%, rgba(0,0,0,.10)),
+        var(--panel2);
+      border: 1px solid rgba(246,194,28,.20);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .fiscalTag{
+      color: var(--yellow);
+      font-weight: 900;
+      letter-spacing:.9px;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+    }
+    .fiscalTitle{
+      margin:0 0 10px;
+      font-family: var(--fontTitle);
+      text-transform: uppercase;
+      letter-spacing:.35px;
+      font-size: 26px;
+      line-height: 1.05;
+    }
+    .fiscalText{
+      margin:0 0 14px;
+      color: rgba(234,240,255,.78);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .fiscalList{
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(234,240,255,.78);
+      line-height: 1.6;
+      font-weight: 700;
+    }
+    .fiscalList li{ margin: 6px 0; }
+    .fiscalResult{
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(46,204,113,.12);
+      border:1px solid rgba(46,204,113,.30);
+      font-weight: 900;
+    }
+
+    .privacy{
+      margin-top: 14px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01) 40%, rgba(0,0,0,.12)),
+        var(--panel3);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .privacyTitle{
+      margin:0 0 10px;
+      font-family: var(--fontTitle);
+      text-transform: uppercase;
+      letter-spacing:.35px;
+      font-size: 20px;
+    }
+
+    footer{
+      margin-top: 20px;
+      color: rgba(234,240,255,.60);
+      font-size: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      background: transparent;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="badge"><span class="badgeDot"></span> PEC IPVA</div>
+      <div class="pill">teto com a PEC: <strong>1% FIPE</strong></div>
+    </div>
+
+    <div class="gridHero">
+      <section class="card">
+        <h1>Descubra quanto seu IPVA pode cair</h1>
+        <p class="sub">
+          O dep. Kim Kataguiri conseguiu as assinaturas necessárias para protocolar a PEC que vai calcular o seu IPVA pelo peso,
+          além de garantir que esse valor não poderá ultrapassar 1% do valor do carro na tabela FIPE.
+        </p>
+
+        <div class="ctaRow">
+          <button class="btn btnPrimary" id="btnSimular1">Simular agora</button>
+        </div>
+
+        <ul class="bullets">
+          <li><span class="gdot"></span><span>Saiba agora quanto você irá economizar se essa PEC for aprovada</span></li>
+          <li><span class="gdot"></span><span>Importante: o teto é o MÁXIMO — pelo peso, pode ficar ainda mais barato</span></li>
+          <li><span class="gdot"></span><span>Participe dos nossos grupos, <a href="https://kimkataguiri.com.br/whatsapp/" target="_blank" rel="noopener">clique aqui</a>.</span></li>
+        </ul>
+
+        <div class="ctaRow">
+          <button class="btn btnPrimary" id="btnSimular2">Simular agora</button>
+          <a class="btn btnGhost" href="#privacidade">Política de Privacidade</a>
+        </div>
+      </section>
+
+      <section class="card" id="calc">
+        <div class="title2">Simulador (comparativo)</div>
+
+        <div>
+          <label for="valorFipe">Valor do carro na tabela FIPE (R$)</label>
+          <input id="valorFipe" inputmode="numeric" placeholder="Ex.: 43.000,00" />
+          <div class="mini">
+            Não sabe o valor? <a href="https://veiculos.fipe.org.br" target="_blank" rel="noopener">Consulte a tabela FIPE aqui.</a>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="estado">Estado do veículo (obrigatório)</label>
+            <select id="estado" required>
+              <option value="">Selecione</option>
+              <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option>
+              <option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+              <option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option>
+              <option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+              <option>SP</option><option>SE</option><option>TO</option>
+            </select>
+            <div class="mini">
+              Estimativa para carro de passeio, usando alíquota padrão do estado. Pode variar por categoria do veículo e regras locais.
+            </div>
+          </div>
+
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn btnPrimary" id="btnContinuar" style="width:100%;">Continuar</button>
+            <div class="mini">Para ver o resultado, é necessário se inscrever.</div>
+          </div>
+        </div>
+
+        <div class="error" id="calcError"></div>
+
+        <div id="leadGate" class="hidden">
+          <div class="divider"></div>
+          <div class="title2">Para ver o cálculo, inscreva-se</div>
+
+          <div class="row">
+            <div>
+              <label for="nome">Nome</label>
+              <input id="nome" autocomplete="name" placeholder="Seu nome" />
+            </div>
+            <div>
+              <label for="whats">WhatsApp (com DDD)</label>
+              <input id="whats" inputmode="numeric" placeholder="(11) 91234-5678" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" />
+          </div>
+
+          <div style="display:flex; gap:10px; align-items:flex-start; margin-top:12px; color: var(--muted); font-size:12px;">
+            <input id="lgpd" type="checkbox" style="width:18px; height:18px; margin-top:2px;" />
+            <div>Concordo em receber comunicações e aceito a <a href="#privacidade">Política de Privacidade</a>.</div>
+          </div>
+
+          <button class="btn btnPrimary" id="btnEnviarLead" style="width:100%; margin-top:12px;">
+            Ver meu resultado
+          </button>
+
+          <div class="error" id="leadError"></div>
+          <div class="ok" id="leadOk"></div>
+        </div>
+
+        <div class="resultWrap" id="resultWrap">
+          <div class="divider"></div>
+
+          <div class="resultGrid">
+            <div class="resultCard">
+              <div class="resultLabel">IPVA hoje (estimado)</div>
+              <div class="resultValue" id="rAtual">R$ 0,00</div>
+              <div class="resultNote">
+                FIPE × alíquota do estado (carro de passeio). Pode variar por categoria do veículo e regras locais.
+              </div>
+            </div>
+
+            <div class="resultCard maxCard">
+              <div class="resultLabel">Com a PEC (teto máximo)</div>
+              <div class="resultValue" id="rTeto">R$ 0,00</div>
+              <div class="resultNote">No máximo 1% do valor FIPE.</div>
+            </div>
+
+            <div class="economyBar">
+              <p class="economyTitle">Você economizaria (pelo teto)</p>
+              <div class="economyValue" id="rEconomiaBar">R$ 0,00</div>
+              <div class="resultNote" id="rEconomiaNote">
+                Importante: esse é o valor máximo. Como o cálculo passará a considerar o peso do veículo,
+                o valor final pode ser ainda menor.
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="mini" id="aliquotaInfo"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="section fiscalCard" id="responsabilidade">
+      <p class="fiscalTag">Responsabilidade fiscal</p>
+      <h2 class="fiscalTitle">De onde vem a compensação da redução do IPVA?</h2>
+      <p class="fiscalText">
+        A PEC não reduz imposto sem indicar fontes de custeio. A proposta prevê medidas estruturais para compensar a diminuição da arrecadação, mantendo equilíbrio fiscal.
+      </p>
+      <ul class="fiscalList">
+        <li>Corte de 50% das emendas parlamentares</li>
+        <li>Revisão da Sudam e Sudene (75% do teto)</li>
+        <li>Revisão de incentivos automotivos (N/NE/CO)</li>
+        <li>Teto de gastos com publicidade (Art. 139)</li>
+        <li>Combate efetivo aos supersalários (teto real)</li>
+      </ul>
+      <div class="fiscalResult">
+        Resultado: redução de imposto com compensação prevista e responsabilidade fiscal.
+      </div>
+    </section>
+
+    <section class="section privacy" id="privacidade">
+      <h3 class="privacyTitle">Política de Privacidade</h3>
+      <p class="sub" style="margin:0;">
+        Coletamos nome, WhatsApp e e-mail para envio de comunicações e atualizações.
+        Também registramos o estado e o valor FIPE informado para segmentação e análise do impacto.
+        Você pode solicitar remoção a qualquer momento.
+      </p>
+      <p class="mini" style="margin-top:10px;">
+        Contato para remoção: <span style="opacity:.9; font-weight:800;">[coloque seu e-mail de contato]</span>
+      </p>
+    </section>
+
+    <footer>
+      © <span id="year"></span> — Simulador PEC IPVA • v7
+    </footer>
+  </div>
+
+  <script>
+    const LEAD_WEBHOOK_URL = "COLE_AQUI_A_URL_DO_SEU_WEBHOOK";
+
+    const ALIQUOTA_CARRO = {
+      AC: 0.02, AL: 0.0325, AP: 0.03, AM: 0.015, BA: 0.025, CE: 0.035,
+      DF: 0.035, ES: 0.02, GO: 0.0375, MA: 0.03, MT: 0.03, MS: 0.03,
+      MG: 0.04, PA: 0.025, PB: 0.025, PR: 0.019, PE: 0.024, PI: 0.03,
+      RJ: 0.04, RN: 0.03, RS: 0.03, RO: 0.03, RR: 0.03, SC: 0.02,
+      SP: 0.04, SE: 0.03, TO: 0.02
+    };
+
+    const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+    function onlyDigits(str){ return (str || "").replace(/\D+/g, ""); }
+
+    function parseBRLToNumber(masked){
+      const s = (masked || "").toString().trim();
+      if (!s) return NaN;
+      if (s.includes(",")){
+        const normalized = s.replace(/\./g, "").replace(",", ".");
+        const n = Number(normalized);
+        return Number.isFinite(n) ? n : NaN;
+      }
+      const n = Number(s.replace(/\s+/g, ""));
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function formatBRLInput(el){
+      const digits = onlyDigits(el.value);
+      if (!digits){ el.value = ""; return; }
+      const value = Number(digits) / 100;
+      el.value = value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatWhats(el){
+      const d = onlyDigits(el.value).slice(0, 11);
+      if (d.length === 0){ el.value = ""; return; }
+      if (d.length >= 11){
+        el.value = "(" + d.slice(0,2) + ") " + d.slice(2,7) + "-" + d.slice(7,11);
+      } else {
+        el.value = "(" + d.slice(0,2) + ") " + d.slice(2,6) + "-" + d.slice(6,10);
+      }
+    }
+
+    function getUTMs(){
+      const params = new URLSearchParams(window.location.search);
+      const keys = ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"];
+      const utm = {};
+      for (const k of keys){
+        const v = params.get(k);
+        if (v) utm[k] = v;
+      }
+      return utm;
+    }
+
+    function scrollToCalc(){
+      document.getElementById("calc").scrollIntoView({ behavior:"smooth", block:"start" });
+      setTimeout(() => document.getElementById("valorFipe")?.focus(), 450);
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("btnSimular1").addEventListener("click", scrollToCalc);
+    document.getElementById("btnSimular2").addEventListener("click", scrollToCalc);
+
+    const valorFipeEl = document.getElementById("valorFipe");
+    const estadoEl = document.getElementById("estado");
+    const btnContinuar = document.getElementById("btnContinuar");
+    const calcError = document.getElementById("calcError");
+
+    const leadGate = document.getElementById("leadGate");
+    const nomeEl = document.getElementById("nome");
+    const whatsEl = document.getElementById("whats");
+    const emailEl = document.getElementById("email");
+    const lgpdEl = document.getElementById("lgpd");
+    const btnEnviarLead = document.getElementById("btnEnviarLead");
+    const leadError = document.getElementById("leadError");
+    const leadOk = document.getElementById("leadOk");
+
+    const resultWrap = document.getElementById("resultWrap");
+    const rAtual = document.getElementById("rAtual");
+    const rTeto = document.getElementById("rTeto");
+    const rEconomiaBar = document.getElementById("rEconomiaBar");
+    const rEconomiaNote = document.getElementById("rEconomiaNote");
+    const aliquotaInfo = document.getElementById("aliquotaInfo");
+
+    let pendingCalc = null;
+
+    valorFipeEl.addEventListener("input", () => formatBRLInput(valorFipeEl));
+    whatsEl.addEventListener("input", () => formatWhats(whatsEl));
+
+    function validateCalcInputs(){
+      calcError.style.display = "none";
+      calcError.textContent = "";
+      resultWrap.style.display = "none";
+
+      const estado = (estadoEl.value || "").trim();
+      const fipe = parseBRLToNumber(valorFipeEl.value);
+
+      if (!Number.isFinite(fipe) || fipe <= 0){
+        calcError.textContent = "Informe um valor FIPE válido (ex.: 43.000,00).";
+        calcError.style.display = "block";
+        return null;
+      }
+      if (!estado){
+        calcError.textContent = "Selecione o seu estado (obrigatório).";
+        calcError.style.display = "block";
+        return null;
+      }
+      const aliq = ALIQUOTA_CARRO[estado];
+      if (!aliq){
+        calcError.textContent = "Não encontrei a alíquota para esse estado. (UF inválida?)";
+        calcError.style.display = "block";
+        return null;
+      }
+
+      const ipvaHoje = fipe * aliq;
+      const tetoPEC = fipe * 0.01;
+      const economia = Math.max(0, ipvaHoje - tetoPEC);
+
+      return { estado, fipe, aliq, ipvaHoje, tetoPEC, economia };
+    }
+
+    btnContinuar.addEventListener("click", () => {
+      const c = validateCalcInputs();
+      if (!c) return;
+
+      pendingCalc = c;
+      leadGate.classList.remove("hidden");
+      leadGate.scrollIntoView({ behavior:"smooth", block:"start" });
+      setTimeout(() => nomeEl.focus(), 350);
+    });
+
+    btnEnviarLead.addEventListener("click", async () => {
+      leadError.style.display = "none";
+      leadOk.style.display = "none";
+      leadError.textContent = "";
+      leadOk.textContent = "";
+
+      if (!pendingCalc){
+        leadError.textContent = "Primeiro preencha FIPE e Estado e clique em Continuar.";
+        leadError.style.display = "block";
+        return;
+      }
+
+      const nome = (nomeEl.value || "").trim();
+      const whatsDigits = onlyDigits(whatsEl.value);
+      const email = (emailEl.value || "").trim();
+
+      if (nome.length < 2){
+        leadError.textContent = "Informe seu nome.";
+        leadError.style.display = "block";
+        return;
+      }
+      if (!(whatsDigits.length === 10 || whatsDigits.length === 11)){
+        leadError.textContent = "Informe um WhatsApp válido com DDD (10 ou 11 dígitos).";
+        leadError.style.display = "block";
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        leadError.textContent = "Informe um e-mail válido.";
+        leadError.style.display = "block";
+        return;
+      }
+      if (!lgpdEl.checked){
+        leadError.textContent = "Para continuar, marque o consentimento (LGPD).";
+        leadError.style.display = "block";
+        return;
+      }
+
+      const payload = {
+        lead: { nome, whatsapp: whatsDigits, email },
+        simulacao: {
+          estado: pendingCalc.estado,
+          valor_fipe: pendingCalc.fipe,
+          aliquota_estado_carro: pendingCalc.aliq,
+          ipva_hoje_estimado: pendingCalc.ipvaHoje,
+          ipva_teto_pec: pendingCalc.tetoPEC,
+          economia_pelo_teto: pendingCalc.economia,
+          calculated_at: new Date().toISOString()
+        },
+        utm: getUTMs(),
+        meta: {
+          page: window.location.href,
+          user_agent: navigator.userAgent,
+          submitted_at: new Date().toISOString()
+        }
+      };
+
+      btnEnviarLead.disabled = true;
+      btnEnviarLead.style.opacity = ".75";
+      btnEnviarLead.textContent = "Enviando...";
+
+      try{
+        if (LEAD_WEBHOOK_URL && !LEAD_WEBHOOK_URL.includes("COLE_AQUI")){
+          const res = await fetch(LEAD_WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Falha no webhook: " + res.status);
+        } else {
+          console.log("Webhook não configurado. Payload do lead:", payload);
+          leadOk.textContent = "Inscrição registrada. (Configurar webhook para capturar no sistema.)";
+          leadOk.style.display = "block";
+        }
+      }catch(err){
+        console.error(err);
+        leadOk.textContent = "Inscrição registrada. (Configurar webhook para capturar no sistema.)";
+        leadOk.style.display = "block";
+      }finally{
+        btnEnviarLead.disabled = false;
+        btnEnviarLead.style.opacity = "1";
+        btnEnviarLead.textContent = "Ver meu resultado";
+      }
+
+      const aliqPct = (pendingCalc.aliq * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+
+      rAtual.textContent = brl.format(pendingCalc.ipvaHoje);
+      rTeto.textContent = brl.format(pendingCalc.tetoPEC);
+      rEconomiaBar.textContent = brl.format(pendingCalc.economia);
+
+      if (pendingCalc.economia > 0){
+        const pct = (pendingCalc.economia / pendingCalc.ipvaHoje) * 100;
+        const pctStr = pct.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+        rEconomiaNote.textContent =
+          `Você economizaria ${brl.format(pendingCalc.economia)} (≈ ${pctStr}% a menos) considerando apenas o teto de 1%. ` +
+          `Importante: pelo peso, o valor pode ficar ainda mais barato.`;
+      } else {
+        rEconomiaNote.textContent =
+          `Pelo teto de 1%, sua economia estimada é R$ 0,00 (seu IPVA estimado já está no nível do teto ou abaixo). ` +
+          `Importante: pelo peso, o valor pode ficar ainda mais barato.`;
+      }
+
+      aliquotaInfo.textContent =
+        `Estimativa usada no seu estado (${pendingCalc.estado}) para carro de passeio: alíquota de ${aliqPct}%. ` +
+        `O teto da PEC é 1% da FIPE. (Alíquotas podem variar por categoria do veículo e regras locais.)`;
+
+      resultWrap.style.display = "block";
+      resultWrap.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+﻿{
+    "name":  "projetosecreto",
+    "version":  "1.0.0",
+    "description":  "",
+    "homepage":  "https://github.com/PadilhaCronep/projetosecreto#readme",
+    "bugs":  {
+                 "url":  "https://github.com/PadilhaCronep/projetosecreto/issues"
+             },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/PadilhaCronep/projetosecreto.git"
+                   },
+    "license":  "ISC",
+    "author":  "",
+    "type":  "commonjs",
+    "main":  "index.js",
+    "scripts":  {
+                    "test":  "echo \"Error: no test specified\" \u0026\u0026 exit 1",
+                    "dev":  "node dev-server.cjs"
+                }
+}
